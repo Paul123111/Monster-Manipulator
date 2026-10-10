@@ -86,21 +86,13 @@ if (WIN32 AND BUILD_SHARED_LIBS)
 endif()
 
 # add resources dirs
-add_custom_target(copy_graphics ALL COMMAND ${CMAKE_COMMAND}
+add_custom_target(copy_resources ALL COMMAND ${CMAKE_COMMAND}
         -E copy_directory
-        "${PROJECT_SOURCE_DIR}/MonsterManipulator/graphics"
-        ${PROJECT_BINARY_DIR}/graphics
+        "${PROJECT_SOURCE_DIR}/MonsterManipulator/res"
+        "${PROJECT_BINARY_DIR}"
 )
-add_custom_target(copy_sound ALL COMMAND ${CMAKE_COMMAND}
-        -E copy_directory
-        "${PROJECT_SOURCE_DIR}/MonsterManipulator/sound"
-        ${PROJECT_BINARY_DIR}/sound
-)
-add_custom_target(copy_fonts ALL COMMAND ${CMAKE_COMMAND}
-        -E copy_directory
-        "${PROJECT_SOURCE_DIR}/MonsterManipulator/fonts"
-        ${PROJECT_BINARY_DIR}/fonts
-)
-add_dependencies(Monster_Manipulator copy_sound copy_graphics copy_fonts)
+add_dependencies(Monster_Manipulator copy_resources)
 
-install(TARGETS Monster_Manipulator)
+install(TARGETS Monster_Manipulator DESTINATION .)
+install(FILES $<TARGET_RUNTIME_DLLS:Monster_Manipulator> DESTINATION .)
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/MonsterManipulator/res/" DESTINATION .)
