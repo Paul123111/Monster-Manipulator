@@ -27,8 +27,6 @@ add_executable(Monster_Manipulator
         MonsterManipulator/src/components/AudioComponent.h
         MonsterManipulator/src/components/ColliderComponent.cpp
         MonsterManipulator/src/components/ColliderComponent.h
-        MonsterManipulator/src/components/ControllerComponent.cpp
-        MonsterManipulator/src/components/ControllerComponent.h
         MonsterManipulator/src/engine/Draw.cpp
         MonsterManipulator/src/entities/Enemy.cpp
         MonsterManipulator/src/entities/Enemy.h
@@ -48,7 +46,6 @@ add_executable(Monster_Manipulator
         MonsterManipulator/src/engine/IDrawable.h
         MonsterManipulator/src/engine/Input.cpp
         MonsterManipulator/src/observer/IObserver.h
-        MonsterManipulator/src/unused/IState.h
         MonsterManipulator/MonsterManipulator.cpp
         MonsterManipulator/src/components/PhysicsComponent.cpp
         MonsterManipulator/src/components/PhysicsComponent.h
