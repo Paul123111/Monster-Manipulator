@@ -9,7 +9,7 @@ UI::UI() {
 	waveText = TextUI("Wave: ", Color::White, 40, false, 10, 10);
 	pausedText = TextUI("Game Paused", Color::White, 80, true, resolution.x/2.0f, (resolution.y/2.0f)-200);
 	continueText = TextUI("Press enter to continue", Color::White, 40, true, resolution.x / 2.0f, (resolution.y / 2.0f) - 100);
-	controlsText = TextUI("WASD to move, jump and drop through platforms!\nReturn key to pause, escape key to exit game.\nLeft Click to shoot, Z to unshift back into robot.\nShapeshift into aliens by shooting at them!", Color::White, 30, true, resolution.x / 2.0f, (resolution.y / 2.0f));
+	controlsText = TextUI("Arrow Keys/WASD to move, jump and drop through platforms!\nReturn Key/Q to pause, ESC to exit game.\nLeft Click to shoot, Right Click/Z to unshift back into robot.\nShapeshift into aliens by shooting at them!", Color::White, 30, true, resolution.x / 2.0f, (resolution.y / 2.0f));
 
 	menuBackgroundTexture = TextureHolder::GetTexture("graphics/PrototypeTiles.png");
 	menuBackground.setTexture(menuBackgroundTexture);

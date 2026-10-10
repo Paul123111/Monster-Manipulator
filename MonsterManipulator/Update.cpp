@@ -55,7 +55,7 @@ void Engine::update() {
 		}
 
 		// Convert mouse position to world coordinates of mainView
-		mouseWorldPosition = m_Window.mapPixelToCoords(Mouse::getPosition(), m_MainView);
+		mouseWorldPosition = m_Window.mapPixelToCoords(Mouse::getPosition(m_Window), m_MainView);
 
 		for (int i = 0; i < numEnemies; i++) {
 			m_Enemies[i].update(dtAsSeconds, m_Platforms, m_Player, PLAYER_BOUNDS, m_GameTimeTotal);

@@ -10,7 +10,7 @@
 using namespace sf;
 
 Engine::Engine() : m_Window(VideoMode(1920, 1080),
-    "Monster Manipulator", sf::Style::Fullscreen),
+    "Monster Manipulator", sf::Style::Resize),
     m_MainView(sf::FloatRect(0, 0, VideoMode::getDesktopMode().width, VideoMode::getDesktopMode().height)),
     hudView(sf::FloatRect(0, 0, VideoMode::getDesktopMode().width, VideoMode::getDesktopMode().height)),
     tilemapComponent(64, 4, 128, "graphics/Background4.png"),
