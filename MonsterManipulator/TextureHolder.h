@@ -16,5 +16,4 @@ private:
 	static TextureHolder* m_s_Instance; // Pointer to the singleton
 };
 
-#endif TextureHolder_H
-
+#endif //TextureHolder_H
