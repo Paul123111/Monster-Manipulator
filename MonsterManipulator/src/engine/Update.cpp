@@ -9,6 +9,10 @@
 void Engine::update() {
 	if (state == State::PLAYING) {
 		Time dt = m_Clock.restart();
+		// this stops delta time jumps: eg when a window is dragged
+		if (dt.asSeconds() > 0.1f) {
+			dt = Time::Zero;
+		}
 		m_GameTimeTotal += dt;
 		float dtAsSeconds = dt.asSeconds();
 

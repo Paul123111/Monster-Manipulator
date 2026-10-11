@@ -13,6 +13,9 @@ void Engine::input() {
     // from zombie arena
     Event event;
     while (m_Window.pollEvent(event)) {
+        if (event.type == Event::Closed) {
+            m_Window.close();
+        }
         if (event.type == Event::KeyPressed) {
             // Pause game while playing
             if ((event.key.code == Keyboard::Return || event.key.code == Keyboard::Q) && state == State::PLAYING) {
