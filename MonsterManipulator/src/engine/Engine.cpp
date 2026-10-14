@@ -10,7 +10,7 @@
 using namespace sf;
 
 Engine::Engine() : m_Window(VideoMode(1920, 1080),
-    "Monster Manipulator", sf::Style::Default),
+    "Monster Manipulator", getWindowStyle(currentWindowMode)),
     m_MainView(sf::FloatRect(0, 0, VideoMode::getDesktopMode().width, VideoMode::getDesktopMode().height)),
     hudView(sf::FloatRect(0, 0, VideoMode::getDesktopMode().width, VideoMode::getDesktopMode().height)),
     tilemapComponent(64, 4, 128, "graphics/Background4.png"),
@@ -102,3 +102,36 @@ void Engine::run() {
     music.stop();
 }
 
+sf::Uint32 Engine::getWindowStyle(const WindowMode& mode) {
+    switch (mode) {
+    case WindowMode::BORDERLESS:
+        return sf::Style::None;
+        break;
+    case WindowMode::FULLSCREEN:
+        return sf::Style::Fullscreen;
+        break;
+    case WindowMode::WINDOWED:
+        return sf::Style::Default;
+        break;
+    }
+    return sf::Style::Default;
+}
+
+// cycles window to BORDERLESS -> FULLSCREEN -> WINDOWED -> BORDERLESS etc
+void Engine::cycleWindowMode() {
+    m_Window.close();
+    switch (currentWindowMode) {
+    case WindowMode::BORDERLESS:
+        currentWindowMode = WindowMode::FULLSCREEN;
+        m_Window.create(VideoMode(1920, 1080), "Monster Manipulator", getWindowStyle(currentWindowMode));
+        break;
+    case WindowMode::FULLSCREEN:
+        currentWindowMode = WindowMode::WINDOWED;
+        m_Window.create(VideoMode(1920, 1080), "Monster Manipulator", getWindowStyle(currentWindowMode));
+        break;
+    case WindowMode::WINDOWED:
+        currentWindowMode = WindowMode::BORDERLESS;
+        m_Window.create(VideoMode(1920, 1080), "Monster Manipulator", getWindowStyle(currentWindowMode));
+        break;
+    } // end switch
+}
