@@ -67,6 +67,9 @@ private:
 
 	int score = 0;
 
+	enum class WindowMode {FULLSCREEN, BORDERLESS, WINDOWED};
+	WindowMode currentWindowMode = WindowMode::BORDERLESS;
+
 	ColliderComponent* m_AllActors; // both enemies and player
 	ActorStats* m_Stats;
 
@@ -98,6 +101,8 @@ public:
 	//~Engine() { delete[] m_AllActors; delete[] m_Stats; };
 
 	void setActorStats(int numberEnemies);
+	static sf::Uint32 getWindowStyle(const WindowMode& mode);
+	void cycleWindowMode();
 };
 
 #endif

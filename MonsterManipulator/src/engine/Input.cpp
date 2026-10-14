@@ -54,10 +54,11 @@ void Engine::input() {
             if (state == State::PLAYING && event.key.code == Keyboard::Z) {
                 m_Player.unshift();
             }
+            if (event.key.code == Keyboard::F11) {
+                cycleWindowMode();
+            }
         } // end if event.type == keypressed
     } // end if window pollevent event
-
-
 
 	// Handle the player quitting
 	if (Keyboard::isKeyPressed(Keyboard::Escape)) {
