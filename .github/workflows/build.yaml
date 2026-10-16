@@ -23,6 +23,20 @@ jobs:
       - name: Install for Windows
         run: cmake --install ${{ github.workspace }}/build --prefix ${{ github.workspace }}/dist/windows
 
+      - name: Package with CPack
+        run: |
+          cd ${{ github.workspace }}/build
+          cpack
+
+      - name: Upload Artifacts to GitHub
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: windows-binaries
+          path: |
+            ${{ github.workspace }}/build/*.zip
+          if-no-files-found: error
+          retention-days: 2
+
   linux-build:
     runs-on: ubuntu-22.04
     steps:
@@ -32,22 +46,35 @@ jobs:
       - name: Install Linux Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            libx11-dev \
-            libxrandr-dev \
-            libxcursor-dev \
-            libudev-dev \
-            libopenal-dev \
-            libflac-dev \
-            libvorbis-dev \
-            libgl1-mesa-dev \
-            libegl1-mesa-dev 
+          sudo apt install -y libxrandr-dev libxcursor-dev libxi-dev libudev-dev \
+            libfreetype-dev libflac-dev libvorbis-dev libgl1-mesa-dev \
+            libegl1-mesa-dev libdrm-dev libgbm-dev libopenal-dev libsndio-dev
 
       - name: Configure CMake 
         run: cmake -B ${{ github.workspace }}/build -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build for Windows
+      - name: Build for Linux
         run: cmake --build ${{ github.workspace }}/build --config Release
         
-      - name: Install for Windows
-        run: cmake --install ${{ github.workspace }}/build --prefix ${{ github.workspace }}/dist/linux
+      - name: Install for Linux
+        run: sudo cmake --install ${{ github.workspace }}/build --prefix ${{ github.workspace }}/dist/linux
+
+      - name: View Install Tree
+        run: |
+          sudo apt update && sudo apt install tree -y
+          tree ${{ github.workspace }}/dist/linux -a
+
+      - name: Package with CPack
+        run: |
+          cd ${{ github.workspace }}/build
+          sudo cpack
+
+      - name: Upload Artifacts to GitHub
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux-binaries
+          path: |
+            ${{ github.workspace }}/build/*.zip
+            ${{ github.workspace }}/build/*.tar.gz
+          if-no-files-found: error
+          retention-days: 2
