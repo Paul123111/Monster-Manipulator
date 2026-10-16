@@ -10,7 +10,9 @@ endif()
 if(UNIX AND NOT APPLE)
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,-rpath,'$ORIGIN/lib'")
 endif()
-set(BUILD_SHARED_LIBS OFF)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(SFML_INSTALL_RUNTIME_ONLY TRUE CACHE BOOL "" FORCE)
+set(SFML_SKIP_INSTALL ON CACHE BOOL "" FORCE)
 
 # get sfml
 include(FetchContent)
@@ -80,6 +82,7 @@ add_executable(Monster_Manipulator
 # add libraries
 target_link_libraries(Monster_Manipulator PRIVATE sfml-graphics sfml-audio sfml-window sfml-system)
 target_compile_features(Monster_Manipulator PRIVATE cxx_std_17)
+target_compile_definitions(Monster_Manipulator PRIVATE SFML_STATIC)
 if (WIN32 AND BUILD_SHARED_LIBS)
     add_custom_command(TARGET Monster_Manipulator POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_RUNTIME_DLLS:Monster_Manipulator> $<TARGET_FILE_DIR:Monster_Manipulator> COMMAND_EXPAND_LISTS)
@@ -93,17 +96,47 @@ add_custom_target(copy_resources ALL COMMAND ${CMAKE_COMMAND}
 )
 add_dependencies(Monster_Manipulator copy_resources)
 
-if(win32)
+set(CPACK_PACKAGE_NAME "Monster-Manipulator")
+set(CPACK_PACKAGE_VERSION "1.0.1")
+
+if(WIN32)
     install(TARGETS Monster_Manipulator DESTINATION .)
     install(FILES $<TARGET_RUNTIME_DLLS:Monster_Manipulator> DESTINATION .)
     install(DIRECTORY "${PROJECT_SOURCE_DIR}/MonsterManipulator/res/" DESTINATION .)
+    set(CPACK_GENERATOR "ZIP")
 endif()
 
 if(UNIX AND NOT APPLE)
+    # add some audio libs with the build
     find_package(OpenAL REQUIRED)
-    find_package(SFML 2.6 REQUIRED COMPONENTS graphics window system audio)
     get_filename_component(OPENAL_REAL_PATH "${OPENAL_LIBRARY}" REALPATH)
     install(FILES ${OPENAL_REAL_PATH} DESTINATION "lib" RENAME libopenal.so.1)
-    install(TARGETS Monster_Manipulator DESTINATION .)
+    find_library(FLAC_LIBRARY NAMES flac FLAC)
+    file(REAL_PATH "${FLAC_LIBRARY}" FLAC_RESOLVED_PATH)
+    install(FILES "${FLAC_RESOLVED_PATH}" DESTINATION "lib" RENAME libFLAC.so.8)
+    find_library(SNDIO_LIBRARY NAMES sndio)
+    file(REAL_PATH "${SNDIO_LIBRARY}" SNDIO_RESOLVED_PATH)
+    install(FILES "${SNDIO_RESOLVED_PATH}" DESTINATION "lib" RENAME libsndio.so.7)
+
+    # make launch.sh to start the game
+    set(LAUNCH_SCRIPT_PATH "${CMAKE_BINARY_DIR}/launch.sh")
+    file(WRITE "${CMAKE_BINARY_DIR}/launch.sh" [[
+#!/bin/bash
+CURRENT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+export LD_LIBRARY_PATH="$CURRENT_DIR/lib:$LD_LIBRARY_PATH"
+"$CURRENT_DIR/Monster_Manipulator"
+]])
+
+    # Install the launcher file into the root of your dist package folder
+    install(FILES "${LAUNCH_SCRIPT_PATH}" 
+        DESTINATION . 
+        PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+    )
+
+    install(TARGETS Monster_Manipulator RUNTIME DESTINATION .)
+
     install(DIRECTORY "${PROJECT_SOURCE_DIR}/MonsterManipulator/res/" DESTINATION .)
+    set(CPACK_GENERATOR "TGZ;ZIP")
 endif()
+
+include(CPack)
