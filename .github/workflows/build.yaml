@@ -1,0 +1,53 @@
+# testing that windows and linux can successfully compile and install using CMake
+on:
+  pull_request:
+    branches:
+      - main
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Setup msys2 with MinGW64
+        uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e
+        with: { msystem: MINGW64 }
+
+      - name: Configure CMake 
+        run: cmake -B ${{ github.workspace }}/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build for Windows
+        run: cmake --build ${{ github.workspace }}/build --config Release
+        
+      - name: Install for Windows
+        run: cmake --install ${{ github.workspace }}/build --prefix ${{ github.workspace }}/dist/windows
+
+  linux-build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install Linux Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libx11-dev \
+            libxrandr-dev \
+            libxcursor-dev \
+            libudev-dev \
+            libopenal-dev \
+            libflac-dev \
+            libvorbis-dev \
+            libgl1-mesa-dev \
+            libegl1-mesa-dev 
+
+      - name: Configure CMake 
+        run: cmake -B ${{ github.workspace }}/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build for Windows
+        run: cmake --build ${{ github.workspace }}/build --config Release
+        
+      - name: Install for Windows
+        run: cmake --install ${{ github.workspace }}/build --prefix ${{ github.workspace }}/dist/linux
